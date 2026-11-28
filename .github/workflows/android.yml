@@ -22,12 +22,16 @@ jobs:
           java-version: '17'
 
       - name: Extract Android project
-        run: |
-          ZIP_FILE="./Custodia_Source.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "Custodia_Source.zip not found"
-            exit 1
-          fi
+        run: 
+        ZIP_FILE=$(find . -type f -iname "Custodia_Source.zip" -not -path "./.git/*" | head -n 1)
+
+if [ -z "$ZIP_FILE" ]; then
+  echo "Custodia_Source.zip not found. Files available:"
+  find . -maxdepth 5 -type f
+  exit 1
+fi
+
+echo "Found ZIP: $ZIP_FILE"
           mkdir -p extracted
           unzip -o "$ZIP_FILE" -d extracted
 
