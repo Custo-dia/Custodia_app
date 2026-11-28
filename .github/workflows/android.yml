@@ -6,12 +6,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: unzip -q CUSTODIA_Native_Android_Project.zip -d extracted
+      - name: Find and extract project
+        run: |
+          echo "Files in repository:"
+          ls -la
+          ZIP=$(find . -maxdepth 1 -iname "*.zip" -print -quit)
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: No ZIP file found"
+            exit 1
+          fi
+          echo "Found: $ZIP"
+          unzip -o "$ZIP" -d extracted
+          ls -la extracted/custodia
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -22,14 +33,16 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build APK
-        uses: gradle/gradle-build-action@v3
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          build-root-directory: extracted/custodia
-          arguments: assembleDebug
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p extracted/custodia assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
