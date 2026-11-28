@@ -2,18 +2,16 @@ name: Build CUSTODIA APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'custodia/**'
-      - '.github/workflows/android.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q CUSTODIA_Native_Android_Project.zip -d extracted
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -24,19 +22,17 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
+      - name: Install SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
       - name: Build APK
-        run: gradle -p custodia assembleDebug
+        uses: gradle/gradle-build-action@v3
+        with:
+          build-root-directory: extracted/custodia
+          arguments: assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CUSTODIA-APK
-          path: custodia/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/custodia/app/build/outputs/apk/debug/app-debug.apk
