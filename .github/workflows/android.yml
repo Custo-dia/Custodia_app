@@ -23,8 +23,7 @@ jobs:
 
       - name: Find and extract project
         run: |
-          ZIP_FILE=$(find . -type f -iname "Custodia_Source.zip" -not -path "./.git/*" -print -quit)
-
+         ZIP_FILE=$(find . -type f -iname "*source*.zip" -not -path "./.git/*" -print -quit) 
           if [ -z "$ZIP_FILE" ]; then
             echo "SOURCE ZIP NOT FOUND"
             find . -maxdepth 5 -type f
