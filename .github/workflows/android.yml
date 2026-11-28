@@ -23,8 +23,17 @@ jobs:
 
       - name: Extract Android project
         run: |
-          mkdir extracted
-          unzip -o CUSTODIA_Native_Android_Project.zip -d extracted
+          ZIP_FILE=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found in repository."
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+
+          echo "Found project: $ZIP_FILE"
+          mkdir -p extracted
+          unzip -o "$ZIP_FILE" -d extracted
 
       - name: Configure Android SDK
         run: |
