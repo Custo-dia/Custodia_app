@@ -1,14 +1,75 @@
-      - name: Fix Java and Kotlin versions
+name: Build Custodia APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
         run: |
-          cat >> extracted/custodia/app/build.gradle <<'EOF'
+          mkdir extracted
+          unzip -o CUSTODIA_Native_Android_Project.zip -d extracted
+
+      - name: Configure Android SDK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Configure JVM targets
+        run: |
+          cat > extracted/custodia/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
 
           android {
+              namespace 'org.custodia.app'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'org.custodia.app'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
+
               kotlinOptions {
                   jvmTarget = '17'
               }
           }
           EOF
+
+      - name: Build APK
+        run: |
+          gradle -p extracted/custodia assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Custodia-APK
+          path: extracted/custodia/app/build/outputs/apk/debug/app-debug.apk
