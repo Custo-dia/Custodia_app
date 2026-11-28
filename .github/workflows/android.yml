@@ -23,14 +23,11 @@ jobs:
 
       - name: Extract Android project
         run: |
-ZIP_FILE="./Custodia_Source.zip"
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: No ZIP file found in repository."
-            find . -maxdepth 4 -type f
+          ZIP_FILE="./Custodia_Source.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "Custodia_Source.zip not found"
             exit 1
           fi
-
-          echo "Found project: $ZIP_FILE"
           mkdir -p extracted
           unzip -o "$ZIP_FILE" -d extracted
 
@@ -41,19 +38,8 @@ ZIP_FILE="./Custodia_Source.zip"
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Configure JVM target
+      - name: Configure JVM targets
         run: |
-          ZIP_FILE=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: No ZIP file found in repository."
-            find . -maxdepth 4 -type f
-            exit 1
-          fi
-
-          echo "Found project: $ZIP_FILE"
-          mkdir -p extracted
-          unzip -o "$ZIP_FILE" -d extracted
           cat > extracted/custodia/app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
@@ -84,8 +70,7 @@ ZIP_FILE="./Custodia_Source.zip"
           EOF
 
       - name: Build APK
-        run: |
-          gradle -p extracted/custodia assembleDebug
+        run: gradle -p extracted/custodia assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
