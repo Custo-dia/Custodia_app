@@ -23,8 +23,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          ZIP_FILE=$(find . -type f -iname "*.zip" -not -path "./.git/*" | head -n 1)
-
+ZIP_FILE="./Custodia_Source.zip"
           if [ -z "$ZIP_FILE" ]; then
             echo "ERROR: No ZIP file found in repository."
             find . -maxdepth 4 -type f
